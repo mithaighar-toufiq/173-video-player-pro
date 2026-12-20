@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#173 Video Player Pro - Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="7" width="42" height="34" rx="8" fill="#1a0505"/><path d="M20 16 L34 24 L20 32 Z" fill="#ef4444"/><rect x="3" y="7" width="42" height="34" rx="8" fill="none" stroke="#ef4444" stroke-width="2"/></svg>
+    <div>
+      <h1><span class="num">#173</span> Video Player Pro</h1>
+      <p class="sub">Advanced - Custom HTML5 player, playlist, bookmarks, captions</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="demoBtn" type="button">Play generated demo</button>
+    <label class="file-btn" for="fileInput">Add video files</label>
+    <input id="fileInput" type="file" accept="video/*" multiple hidden>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="card player-card">
+    <div class="screen-wrap" id="screenWrap">
+      <video id="videoEl" playsinline preload="metadata"></video>
+      <div id="captionOverlay" class="caption-overlay" hidden></div>
+      <div id="screenPlaceholder" class="screen-placeholder">
+        <svg viewBox="0 0 48 48" class="placeholder-logo" aria-hidden="true"><rect x="3" y="7" width="42" height="34" rx="8" fill="none" stroke="#ef4444" stroke-width="2"/><path d="M20 16 L34 24 L20 32 Z" fill="#ef4444"/></svg>
+        <p><b>No video loaded yet.</b></p>
+        <p class="muted">Add your own video files (they stay on this device, played through a local object URL), or start the generated demo.</p>
+        <p class="muted small">Honest note: the demo is not a video file. It is an animated canvas streamed live into the player and labelled as a generated demo. No external video URLs are used anywhere.</p>
+      </div>
+      <span id="demoBadge" class="demo-badge" hidden>GENERATED DEMO - canvas stream, not a video file</span>
+    </div>
+
+    <div class="now-playing">
+      <h2 id="nowTitle">Nothing playing</h2>
+      <span id="nowMeta" class="muted small">Playlist is empty</span>
+    </div>
+
+    <div class="seek-row">
+      <span id="currentTime" class="time">0:00</span>
+      <input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="Seek">
+      <span id="durationTime" class="time">0:00</span>
+    </div>
+
+    <div class="controls">
+      <button id="prevBtn" type="button" title="Previous in playlist (P)">Prev</button>
+      <button id="playBtn" type="button" class="primary big" title="Play or pause (Space or K)">Play</button>
+      <button id="nextBtn" type="button" title="Next in playlist (N)">Next</button>
+      <button id="backBtn" type="button" title="Back 10 seconds (Left arrow)">-10s</button>
+      <button id="fwdBtn" type="button" title="Forward 10 seconds (Right arrow)">+10s</button>
+      <label class="ctl"><span>Volume</span><input type="range" id="volumeBar" min="0" max="100" value="80"></label>
+      <button id="muteBtn" type="button" title="Mute (M)">Mute</button>
+      <label class="ctl"><span>Speed</span>
+        <select id="speedSelect">
+          <option value="0.5">0.5x</option>
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+        </select>
+      </label>
+      <button id="loopBtn" type="button" title="Loop (L)" aria-pressed="false">Loop: Off</button>
+      <button id="captionToggleBtn" type="button" aria-pressed="true">Captions: On</button>
+      <button id="pipBtn" type="button" title="Picture in picture">PiP</button>
+      <button id="fullscreenBtn" type="button" title="Fullscreen (F)">Fullscreen</button>
+    </div>
+
+    <p id="statusMsg" class="status" role="status" aria-live="polite">Add a video file or play the generated demo to begin.</p>
+    <p class="muted small">Keyboard: Space or K play/pause, Left/Right seek 10s, Up/Down volume, M mute, F fullscreen, L loop, N next, P previous.</p>
+  </section>
+
+  <aside class="panel">
+    <section class="card">
+      <h2>Playlist <span id="playlistCount" class="muted small"></span></h2>
+      <ul id="playlist" class="item-list"></ul>
+      <div class="row wrap">
+        <button id="clearPlaylistBtn" type="button">Clear playlist</button>
+        <span class="muted small">Files are local object URLs. Closing the page clears them.</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Bookmarks</h2>
+      <label class="field"><span>Label for bookmark at current time</span>
+        <input type="text" id="bookmarkLabel" maxlength="60" placeholder="Example: best scene"></label>
+      <button id="addBookmarkBtn" type="button" class="primary">Add bookmark at current time</button>
+      <ul id="bookmarkList" class="item-list"></ul>
+      <p class="muted small">Bookmarks are saved in localStorage on this device, with the video name and timestamp.</p>
+    </section>
+
+    <section class="card">
+      <h2>Caption editor</h2>
+      <div class="row">
+        <label class="field grow"><span>Start (sec)</span><input type="number" id="capStart" min="0" step="0.1" value="0"></label>
+        <label class="field grow"><span>End (sec)</span><input type="number" id="capEnd" min="0" step="0.1" value="3"></label>
+      </div>
+      <label class="field"><span>Caption text</span>
+        <input type="text" id="capText" maxlength="140" placeholder="Text shown over the video at that time"></label>
+      <div class="row wrap">
+        <button id="capUseNowBtn" type="button">Use current time</button>
+        <button id="addCaptionBtn" type="button" class="primary">Add caption line</button>
+      </div>
+      <ul id="captionList" class="item-list"></ul>
+      <div class="row wrap">
+        <button id="exportSrtBtn" type="button">Export captions as SRT</button>
+        <button id="clearCaptionsBtn" type="button">Clear captions</button>
+      </div>
+      <p class="muted small">Timed lines appear over the video while it plays. Captions are saved in localStorage.</p>
+    </section>
+  </aside>
+</main>
+
+<footer class="footer">
+  <span>Built by MITHAIGHAR TOUFIQ</span>
+  <span class="muted">Project #173 - Advanced - Works offline, no external assets</span>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
